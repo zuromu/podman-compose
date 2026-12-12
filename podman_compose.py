@@ -1291,6 +1291,16 @@ async def assert_cnt_nets(compose: PodmanCompose, cnt: dict[str, Any]) -> None:
             await compose.podman.output([], "network", ["exists", net_name])
 
 
+async def assert_project_nets(compose: PodmanCompose, excluded: set[str]) -> None:
+    """
+    create the missing networks needed by the services that are about to be started
+    """
+    for cnt in compose.containers:
+        if cnt["_service"] in excluded:
+            continue
+        await assert_cnt_nets(compose, cnt)
+
+
 def get_net_args_from_network_mode(compose: PodmanCompose, cnt: dict[str, Any]) -> list[str]:
     net_args = []
     net = cnt.get("network_mode")
@@ -4463,6 +4473,10 @@ async def compose_up(compose: PodmanCompose, args: argparse.Namespace) -> int | 
             log.info("tearing down existing containers: done\n\n")
 
     await create_pods(compose)
+
+    # A dependency may need a network before the service that declares it is created
+    # (or while that service still exists from an earlier run and is not recreated).
+    await assert_project_nets(compose, excluded)
 
     log.info("creating missing containers: ...")
 

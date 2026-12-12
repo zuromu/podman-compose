@@ -1,0 +1,1 @@
+Create the networks of every service brought up by `up` before starting any container, so a dependency can use a network declared by another service even when that service's container already exists.
