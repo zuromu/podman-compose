@@ -1,0 +1,1 @@
+Fixed chained ``extends`` resolution, which failed with ``AttributeError: 'set' object has no attribute 'extend'`` because derived dependency fields were inherited from the base service.

@@ -1819,6 +1819,9 @@ def flat_deps(services: dict[str, Any], with_extends: bool = False) -> None:
         # parse dependencies for each service
         deps: set[ServiceDependency] = set()
         srv["_deps"] = deps
+        # dependents are derived from _deps, so drop the previous results instead
+        # of accumulating entries from an earlier pass (e.g. before extends)
+        srv.pop(DependField.DEPENDENTS, None)
         # TODO: manage properly the dependencies coming from base services when extended
         if with_extends:
             ext = srv.get("extends", {}).get("service")
@@ -2486,6 +2489,12 @@ def resolve_extends(
                 raise KeyError(
                     f"{from_service_name} not found at services.{name}.extends definition"
                 ) from e
+            # These fields are derived from the whole project configuration and are
+            # recomputed after extends resolution. Inheriting them leaks stale
+            # dependencies into the extending service, and merging two sets fails
+            # in rec_merge with "'set' object has no attribute 'extend'".
+            from_service.pop(DependField.DEPENDENTS, None)
+            from_service.pop("_aliases", None)
             try:
                 del from_service["extends"]
             except KeyError:
