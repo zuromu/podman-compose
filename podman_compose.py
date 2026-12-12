@@ -2410,7 +2410,9 @@ def rec_merge_one(target: dict[str, Any], source: dict[str, Any]) -> dict[str, A
             value2_type = type(value2)
             raise ValueError(f"can't merge value of [{key}] of type {value_type} and {value2_type}")
 
-        if is_list(value2):
+        if isinstance(value2, set):
+            value.update(value2)
+        elif is_list(value2):
             if key == "volumes":
                 # clean duplicate mount targets
                 pts = {v.split(":", 2)[1] for v in value2 if ":" in v}

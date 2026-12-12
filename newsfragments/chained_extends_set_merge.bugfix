@@ -1,0 +1,1 @@
+Fixed chained `extends` raising `AttributeError: 'set' object has no attribute 'extend'` when a service extended another service that had dependents.
