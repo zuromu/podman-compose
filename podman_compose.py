@@ -1033,6 +1033,9 @@ def get_secret_args(
                 f'ERROR: Custom name/target reference "{secret_name}" '
                 f'for mounted external secret "{ext_name}" is not supported'
             )
+        if podman_is_building:
+            secret_id = secret_target if secret_target else secret_name
+            return ["--secret", f"id={secret_id}"]
         return ["--secret", f"{secret_name}{secret_opts}"]
 
     raise ValueError(
